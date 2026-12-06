@@ -1,0 +1,31 @@
+@page
+@model ClinicFlow.Pages.Imports.HistoryModel
+@{
+    ViewData["Title"] = "Import history";
+}
+
+<p><a asp-page="./Index">Back to EMR imports</a></p>
+@if (Model.Batches.Count == 0)
+{
+    <p>No imports have been confirmed yet.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <caption class="caption-top">Latest 50 confirmed batches</caption>
+            <thead><tr><th>Imported at (UTC)</th><th>Batch ID</th><th>Confirmed by</th><th>Invoices created</th></tr></thead>
+            <tbody>
+                @foreach (var batch in Model.Batches)
+                {
+                    <tr>
+                        <td>@batch.ImportedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td>@batch.Id</td>
+                        <td>@batch.Staff</td>
+                        <td>@batch.InvoiceCount</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

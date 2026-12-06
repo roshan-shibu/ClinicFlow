@@ -5,6 +5,8 @@
     var usd = System.Globalization.CultureInfo.GetCultureInfo("en-US");
 }
 
+<p><a asp-page="./History">View import history</a></p>
+
 @if (Model.Receipt is not null)
 {
     <p class="alert alert-success">@Model.Receipt <a asp-page="/Invoices/Index">View invoices</a></p>
