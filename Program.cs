@@ -1,9 +1,11 @@
 using ClinicFlow.Data;
+using Microsoft.AspNetCore.OpenApi;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages();
+builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<ClinicFlowDbContext>(options =>
     options.UseSqlServer(
@@ -68,5 +70,10 @@ app.MapGet("/api/services/{code}", async (
 
     return response;
 });
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
 
 app.Run();
