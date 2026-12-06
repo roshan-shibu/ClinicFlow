@@ -1,11 +1,14 @@
 using ClinicFlow.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClinicFlow.Data;
 
-public class ClinicFlowDbContext : DbContext
+public class ClinicFlowDbContext : IdentityDbContext<IdentityUser>
 {
-    public ClinicFlowDbContext(DbContextOptions<ClinicFlowDbContext> options)
+    public ClinicFlowDbContext(
+        DbContextOptions<ClinicFlowDbContext> options)
         : base(options)
     {
     }
@@ -39,7 +42,8 @@ public class ClinicFlowDbContext : DbContext
 
         modelBuilder.Entity<InvoiceLine>(entity =>
         {
-            entity.Property(line => line.UnitPriceAtSale).HasPrecision(10, 2);
+            entity.Property(line => line.UnitPriceAtSale)
+                .HasPrecision(10, 2);
 
             entity.HasOne(line => line.Invoice)
                 .WithMany(invoice => invoice.Lines)
@@ -54,8 +58,11 @@ public class ClinicFlowDbContext : DbContext
 
         modelBuilder.Entity<Payment>(entity =>
         {
-            entity.HasIndex(payment => payment.PaymentReference).IsUnique();
-            entity.Property(payment => payment.Amount).HasPrecision(10, 2);
+            entity.HasIndex(payment => payment.PaymentReference)
+                .IsUnique();
+
+            entity.Property(payment => payment.Amount)
+                .HasPrecision(10, 2);
 
             entity.HasOne(payment => payment.Invoice)
                 .WithMany(invoice => invoice.Payments)
