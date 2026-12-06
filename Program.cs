@@ -94,6 +94,7 @@ app.MapGet("/api/services/{code}", async (
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    await DevelopmentStaffSeeder.SeedAsync(app);
 }
 
 app.Run();
