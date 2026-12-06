@@ -113,31 +113,38 @@ public class IndexModel(ClinicFlowDbContext db, IMemoryCache cache) : PageModel
 
         var batch = Guid.NewGuid();
         var now = DateTimeOffset.UtcNow;
+        var importedInvoices = new List<Invoice>();
         foreach (var row in Rows)
         {
             var e = row.Encounter;
+            var invoice = new Invoice
+            {
+                // Use a temporary unique value until the database assigns this invoice its ID.
+                InvoiceNumber = Guid.NewGuid().ToString("N"),
+                IssuedOn = e.ServiceDate,
+                ClientReference = e.ClientReference,
+                Lines = { new InvoiceLine
+                {
+                    ServiceCatalogItemId = row.ServiceId, ServiceCodeAtSale = e.ServiceCode,
+                    ServiceNameAtSale = row.Service, UnitPriceAtSale = row.UnitPrice, Quantity = e.Quantity
+                } }
+            };
+            importedInvoices.Add(invoice);
             db.ImportedEncounters.Add(new ImportedEncounter
             {
                 EncounterReference = e.EncounterReference,
                 BatchId = batch,
                 ImportedAt = now,
                 ImportedByUserId = User.FindFirstValue(ClaimTypes.NameIdentifier)!,
-                Invoice = new Invoice
-                {
-                    InvoiceNumber = Guid.NewGuid().ToString("N"),
-                    IssuedOn = e.ServiceDate,
-                    ClientReference = e.ClientReference,
-                    Lines = { new InvoiceLine
-                    {
-                        ServiceCatalogItemId = row.ServiceId, ServiceCodeAtSale = e.ServiceCode,
-                        ServiceNameAtSale = row.Service, UnitPriceAtSale = row.UnitPrice, Quantity = e.Quantity
-                    } }
-                }
+                Invoice = invoice
             });
         }
 
         try
         {
+            await db.SaveChangesAsync(cancellationToken);
+            foreach (var invoice in importedInvoices)
+                invoice.InvoiceNumber = $"INV-{invoice.IssuedOn:yyyyMMdd}-{invoice.Id:D6}";
             await db.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         }
