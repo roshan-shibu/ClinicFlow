@@ -22,9 +22,24 @@ public class ClinicFlowDbContext : IdentityDbContext<IdentityUser>
 
     public DbSet<Payment> Payments => Set<Payment>();
 
+    public DbSet<ImportedEncounter> ImportedEncounters => Set<ImportedEncounter>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<ImportedEncounter>(entity =>
+        {
+            entity.HasKey(row => row.EncounterReference);
+            entity.Property(row => row.EncounterReference).HasMaxLength(32);
+            entity.HasIndex(row => row.BatchId);
+            entity.HasOne(row => row.Invoice).WithOne()
+                .HasForeignKey<ImportedEncounter>(row => row.InvoiceId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<IdentityUser>().WithMany()
+                .HasForeignKey(row => row.ImportedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
 
         modelBuilder.Entity<ServiceCatalogItem>(entity =>
         {

@@ -22,6 +22,37 @@ namespace ClinicFlow.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("ClinicFlow.Models.ImportedEncounter", b =>
+                {
+                    b.Property<string>("EncounterReference")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<Guid>("BatchId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("ImportedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("ImportedByUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("InvoiceId")
+                        .HasColumnType("int");
+
+                    b.HasKey("EncounterReference");
+
+                    b.HasIndex("BatchId");
+
+                    b.HasIndex("ImportedByUserId");
+
+                    b.HasIndex("InvoiceId")
+                        .IsUnique();
+
+                    b.ToTable("ImportedEncounters");
+                });
+
             modelBuilder.Entity("ClinicFlow.Models.Invoice", b =>
                 {
                     b.Property<int>("Id")
@@ -362,6 +393,23 @@ namespace ClinicFlow.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("ClinicFlow.Models.ImportedEncounter", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithMany()
+                        .HasForeignKey("ImportedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ClinicFlow.Models.Invoice", "Invoice")
+                        .WithOne()
+                        .HasForeignKey("ClinicFlow.Models.ImportedEncounter", "InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Invoice");
                 });
 
             modelBuilder.Entity("ClinicFlow.Models.InvoiceLine", b =>
