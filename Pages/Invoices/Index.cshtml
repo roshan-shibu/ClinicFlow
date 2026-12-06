@@ -10,6 +10,8 @@
 
 <p>
     <a asp-page="./Create" class="btn btn-primary">Create invoice</a>
+    <a asp-page-handler="Export" asp-route-search="@Model.Search" asp-route-status="@Model.Status"
+       class="btn btn-outline-primary ms-2">Export CSV</a>
 </p>
 
 <form method="get" class="row g-2 mb-3">
