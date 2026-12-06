@@ -12,10 +12,33 @@
     <a asp-page="./Create" class="btn btn-primary">Create invoice</a>
 </p>
 
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-6">
+        <label asp-for="Search" class="form-label">Search invoice or client reference</label>
+        <input asp-for="Search" class="form-control" placeholder="e.g. INV-20261206 or CLIENT-DEMO-001" />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Status" class="form-label">Status</label>
+        <select asp-for="Status" class="form-select">
+            <option value="">All statuses</option>
+            <option value="Outstanding">Outstanding</option>
+            <option value="Partially paid">Partially paid</option>
+            <option value="Paid">Paid</option>
+        </select>
+    </div>
+    <div class="col-md-3 d-flex align-items-end gap-2">
+        <button type="submit" class="btn btn-primary">Search</button>
+        @if (Model.HasFilters)
+        {
+            <a asp-page="./Index" class="btn btn-outline-secondary">Clear</a>
+        }
+    </div>
+</form>
+
 @if (Model.Invoices.Count == 0)
 {
     <div class="alert alert-info">
-        No invoices yet. Create one to get started.
+        @(Model.HasFilters ? "No invoices match those filters." : "No invoices yet. Create one to get started.")
     </div>
 }
 else
@@ -30,7 +53,7 @@ else
                 <th>Paid</th>
                 <th>Balance</th>
                 <th>Status</th>
-		<th>Actions</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -43,25 +66,12 @@ else
                     <td>@invoice.TotalAmount.ToString("C")</td>
                     <td>@invoice.AmountPaid.ToString("C")</td>
                     <td>@invoice.BalanceDue.ToString("C")</td>
+                    <td>@Model.GetStatus(invoice)</td>
                     <td>
-                        @if (invoice.BalanceDue <= 0)
-                        {
-                            <span>Paid</span>
-                        }
-                        else if (invoice.AmountPaid > 0)
-                        {
-                            <span>Partially paid</span>
-                        }
-                        else
-                        {
-                            <span>Outstanding</span>
-                        }
+                        <a asp-page="./Details" asp-route-id="@invoice.Id" class="btn btn-sm btn-outline-primary">
+                            View
+                        </a>
                     </td>
-		    <td>
-          		<a asp-page="./Details" asp-route-id="@invoice.Id" class="btn btn-sm btn-outline-primary">
-        		   View
-    			</a>
-		    </td>
                 </tr>
             }
         </tbody>

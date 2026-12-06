@@ -1,5 +1,6 @@
 using ClinicFlow.Data;
 using ClinicFlow.Models;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,14 +10,21 @@ public class IndexModel : PageModel
 {
     private readonly ClinicFlowDbContext _dbContext;
 
+    [BindProperty(SupportsGet = true)]
+    public string? Search { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public string? Status { get; set; }
+
     public List<Invoice> Invoices { get; private set; } = new();
+    public bool HasFilters => !string.IsNullOrWhiteSpace(Search) || !string.IsNullOrWhiteSpace(Status);
 
     public IndexModel(ClinicFlowDbContext dbContext)
     {
         _dbContext = dbContext;
     }
 
-    public async Task OnGetAsync()
+    public async Task OnGetAsync(CancellationToken cancellationToken)
     {
         Invoices = await _dbContext.Invoices
             .AsNoTracking()
@@ -25,6 +33,25 @@ public class IndexModel : PageModel
             .Include(invoice => invoice.Payments)
             .OrderByDescending(invoice => invoice.IssuedOn)
             .ThenBy(invoice => invoice.InvoiceNumber)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
+
+        var search = Search?.Trim();
+        if (!string.IsNullOrEmpty(search))
+        {
+            Invoices = Invoices.Where(invoice =>
+                    invoice.InvoiceNumber.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                    invoice.ClientReference.Contains(search, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
+        if (!string.IsNullOrWhiteSpace(Status))
+            Invoices = Invoices.Where(invoice => GetStatus(invoice) == Status).ToList();
+    }
+
+    public string GetStatus(Invoice invoice)
+    {
+        if (invoice.BalanceDue <= 0)
+            return "Paid";
+        return invoice.AmountPaid > 0 ? "Partially paid" : "Outstanding";
     }
 }
