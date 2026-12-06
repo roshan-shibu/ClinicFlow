@@ -10,6 +10,7 @@ namespace ClinicFlow.Pages.Invoices;
 public class CreateModel : PageModel
 {
     private readonly ClinicFlowDbContext _dbContext;
+    private readonly ILogger<CreateModel> _logger;
 
     public List<ServiceCatalogItem> ActiveServices { get; private set; } = new();
 
@@ -30,9 +31,10 @@ public class CreateModel : PageModel
     [Range(1, 10000)]
     public int Quantity { get; set; } = 1;
 
-    public CreateModel(ClinicFlowDbContext dbContext)
+    public CreateModel(ClinicFlowDbContext dbContext, ILogger<CreateModel> logger)
     {
         _dbContext = dbContext;
+        _logger = logger;
     }
 
     public async Task OnGetAsync()
@@ -87,6 +89,7 @@ public class CreateModel : PageModel
         invoice.InvoiceNumber = $"INV-{invoice.IssuedOn:yyyyMMdd}-{invoice.Id:D6}";
         await _dbContext.SaveChangesAsync();
         await transaction.CommitAsync();
+        _logger.LogInformation("Created invoice {InvoiceNumber} with database ID {InvoiceId}.", invoice.InvoiceNumber, invoice.Id);
 
         return RedirectToPage("./Index");
     }

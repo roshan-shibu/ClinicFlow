@@ -10,6 +10,7 @@ namespace ClinicFlow.Pages.Invoices;
 public class DetailsModel : PageModel
 {
     private readonly ClinicFlowDbContext _dbContext;
+    private readonly ILogger<DetailsModel> _logger;
 
     public Invoice? Invoice { get; private set; }
 
@@ -26,9 +27,10 @@ public class DetailsModel : PageModel
     public DateOnly ReceivedOn { get; set; } =
         DateOnly.FromDateTime(DateTime.Today);
 
-    public DetailsModel(ClinicFlowDbContext dbContext)
+    public DetailsModel(ClinicFlowDbContext dbContext, ILogger<DetailsModel> logger)
     {
         _dbContext = dbContext;
+        _logger = logger;
     }
 
     public async Task<IActionResult> OnGetAsync(int id)
@@ -88,6 +90,7 @@ public class DetailsModel : PageModel
 
         _dbContext.Payments.Add(payment);
         await _dbContext.SaveChangesAsync();
+        _logger.LogInformation("Recorded fictional payment {PaymentId} for invoice {InvoiceId}.", payment.Id, Invoice.Id);
 
         return RedirectToPage("./Details", new { id = Invoice.Id });
     }
