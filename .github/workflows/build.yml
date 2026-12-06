@@ -22,5 +22,11 @@ jobs:
       - name: Restore packages
         run: dotnet restore ClinicFlow.csproj
 
+      - name: Restore test packages
+        run: dotnet restore Tests/ClinicFlow.Tests/ClinicFlow.Tests.csproj
+
       - name: Build Release
         run: dotnet build ClinicFlow.csproj --no-restore --configuration Release
+
+      - name: Run tests
+        run: dotnet test Tests/ClinicFlow.Tests/ClinicFlow.Tests.csproj --no-restore --configuration Release
