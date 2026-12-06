@@ -90,6 +90,16 @@ GET http://localhost:5033/openapi/v1.json
 
 Unknown or inactive service codes return `404`. The OpenAPI document is mapped in the Development environment.
 
+## Automated tests
+
+Run the test project from the repository root:
+
+```powershell
+dotnet test .\Tests\ClinicFlow.Tests\ClinicFlow.Tests.csproj --configuration Release
+```
+
+The current tests cover valid and quoted CSV fields, service-code normalization, duplicate encounter references, invalid dates and quantities, and empty imports. GitHub Actions runs this test command for pushes and pull requests.
+
 ## Project structure
 
 ```text
