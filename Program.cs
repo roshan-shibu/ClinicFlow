@@ -5,7 +5,18 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddRazorPages();
+const string staffPolicy = "StaffOnly";
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(staffPolicy, policy => policy.RequireRole("Staff"));
+});
+
+builder.Services.AddRazorPages(options =>
+{
+    options.Conventions.AuthorizePage("/Index", staffPolicy);
+    options.Conventions.AuthorizeFolder("/Invoices", staffPolicy);
+    options.Conventions.AuthorizeFolder("/Services", staffPolicy);
+});
 builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<ClinicFlowDbContext>(options =>
