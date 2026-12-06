@@ -1,0 +1,169 @@
+﻿@page
+@model ClinicFlow.Pages.IndexModel
+
+@{
+    ViewData["Title"] = "Overview";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <p class="text-secondary mb-0">Clinic billing at a glance.</p>
+    </div>
+    <a asp-page="/Invoices/Create" class="btn btn-primary">Create invoice</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <div class="small text-secondary">Outstanding balance</div>
+                <div class="fs-3 fw-bold">@Model.OutstandingBalance.ToString("C")</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <div class="small text-secondary">Paid this month</div>
+                <div class="fs-3 fw-bold">@Model.PaidThisMonth.ToString("C")</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <div class="small text-secondary">Open invoices</div>
+                <div class="fs-3 fw-bold">@Model.OpenInvoiceCount</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <div class="small text-secondary">Active services</div>
+                <div class="fs-3 fw-bold">@Model.ActiveServiceCount</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-xl-8">
+        <section class="card shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h2 class="h5 mb-0">Recent invoices</h2>
+                <a asp-page="/Invoices/Index" class="btn btn-sm btn-outline-primary">
+                    View all
+                </a>
+            </div>
+
+            <div class="card-body p-0">
+                @if (Model.RecentInvoices.Count == 0)
+                {
+                    <div class="p-4 text-secondary">
+                        No invoices yet. Create one to see it here.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Invoice</th>
+                                    <th>Client reference</th>
+                                    <th>Service</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var invoice in Model.RecentInvoices)
+                                {
+                                    <tr>
+                                        <td>
+                                            <a asp-page="/Invoices/Details"
+                                               asp-route-id="@invoice.Id"
+                                               class="fw-semibold text-decoration-none">
+                                                @invoice.InvoiceNumber
+                                            </a>
+                                        </td>
+                                        <td>@invoice.ClientReference</td>
+                                        <td>
+                                            @(invoice.Lines.Count > 0
+                                                ? invoice.Lines[0].ServiceNameAtSale
+                                                : "—")
+                                        </td>
+                                        <td>@invoice.IssuedOn.ToString("yyyy-MM-dd")</td>
+                                        <td>@invoice.TotalAmount.ToString("C")</td>
+                                        <td>
+                                            @if (invoice.BalanceDue <= 0)
+                                            {
+                                                <span class="badge text-bg-success">Paid</span>
+                                            }
+                                            else if (invoice.AmountPaid > 0)
+                                            {
+                                                <span class="badge text-bg-warning">Partially paid</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge text-bg-danger">Outstanding</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+
+    <div class="col-12 col-xl-4">
+        <section class="card shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <h2 class="h5 mb-0">Needs attention</h2>
+            </div>
+            <div class="card-body">
+                @if (Model.OpenInvoiceCount > 0)
+                {
+                    <a asp-page="/Invoices/Index"
+                       class="d-block text-decoration-none text-dark border rounded p-3">
+                        <div class="fw-semibold">
+                            @Model.OpenInvoiceCount open
+                            @(Model.OpenInvoiceCount == 1 ? "invoice" : "invoices")
+                        </div>
+                        <div class="text-secondary">
+                            Total balance: @Model.OutstandingBalance.ToString("C")
+                        </div>
+                    </a>
+                }
+                else
+                {
+                    <div class="alert alert-success mb-0">
+                        No outstanding invoices.
+                    </div>
+                }
+            </div>
+        </section>
+
+        <section class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h2 class="h5 mb-0">Quick links</h2>
+            </div>
+            <div class="list-group list-group-flush">
+                <a asp-page="/Invoices/Create" class="list-group-item list-group-item-action">
+                    Create an invoice
+                </a>
+                <a asp-page="/Services/Index" class="list-group-item list-group-item-action">
+                    Manage service catalog
+                </a>
+            </div>
+        </section>
+    </div>
+</div>

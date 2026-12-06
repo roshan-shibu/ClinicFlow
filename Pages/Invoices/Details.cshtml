@@ -1,0 +1,148 @@
+@page
+@model ClinicFlow.Pages.Invoices.DetailsModel
+
+@{
+    var invoice = Model.Invoice!;
+    ViewData["Title"] = $"Invoice {invoice.InvoiceNumber}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Invoice @invoice.InvoiceNumber</h1>
+    <a asp-page="./Index" class="btn btn-outline-secondary">Back to invoices</a>
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Client reference</dt>
+    <dd class="col-sm-9">@invoice.ClientReference</dd>
+
+    <dt class="col-sm-3">Issue date</dt>
+    <dd class="col-sm-9">@invoice.IssuedOn.ToString("yyyy-MM-dd")</dd>
+</dl>
+
+<h2>Services</h2>
+
+@if (invoice.Lines.Count == 0)
+{
+    <div class="alert alert-info">This invoice has no service lines.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Service</th>
+                <th>Unit price</th>
+                <th>Quantity</th>
+                <th>Line total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var line in invoice.Lines)
+            {
+                <tr>
+                    <td>@line.ServiceCodeAtSale</td>
+                    <td>@line.ServiceNameAtSale</td>
+                    <td>@line.UnitPriceAtSale.ToString("C")</td>
+                    <td>@line.Quantity</td>
+                    <td>@line.LineTotal.ToString("C")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h2>Payments</h2>
+
+@if (invoice.Payments.Count == 0)
+{
+    <div class="alert alert-info">No payments recorded yet.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Payment reference</th>
+                <th>Received</th>
+                <th>Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var payment in invoice.Payments)
+            {
+                <tr>
+                    <td>@payment.PaymentReference</td>
+                    <td>@payment.ReceivedOn.ToString("yyyy-MM-dd")</td>
+                    <td>@payment.Amount.ToString("C")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (invoice.BalanceDue > 0)
+{
+    <h3>Record fictional payment</h3>
+    <p>Demo ledger entry only. Do not enter card or bank details.</p>
+
+    <form method="post"
+          asp-page-handler="RecordPayment"
+          asp-route-id="@invoice.Id">
+
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="PaymentReference" class="form-label">Payment reference</label>
+            <input asp-for="PaymentReference" class="form-control" />
+            <span asp-validation-for="PaymentReference" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Amount" class="form-label">Amount (USD)</label>
+            <input asp-for="Amount" type="number" min="0.01" step="0.01" class="form-control" />
+            <span asp-validation-for="Amount" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ReceivedOn" class="form-label">Received date</label>
+            <input asp-for="ReceivedOn" type="date" class="form-control" />
+            <span asp-validation-for="ReceivedOn" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Record payment</button>
+    </form>
+}
+else
+{
+    <div class="alert alert-success">This invoice is fully paid.</div>
+}
+
+<h2 class="mt-4">Summary</h2>
+
+<dl class="row">
+    <dt class="col-sm-3">Total</dt>
+    <dd class="col-sm-9">@invoice.TotalAmount.ToString("C")</dd>
+
+    <dt class="col-sm-3">Paid</dt>
+    <dd class="col-sm-9">@invoice.AmountPaid.ToString("C")</dd>
+
+    <dt class="col-sm-3">Balance due</dt>
+    <dd class="col-sm-9">@invoice.BalanceDue.ToString("C")</dd>
+</dl>
+
+<p>
+    Status:
+    @if (invoice.BalanceDue <= 0)
+    {
+        <strong>Paid</strong>
+    }
+    else if (invoice.AmountPaid > 0)
+    {
+        <strong>Partially paid</strong>
+    }
+    else
+    {
+        <strong>Outstanding</strong>
+    }
+</p>

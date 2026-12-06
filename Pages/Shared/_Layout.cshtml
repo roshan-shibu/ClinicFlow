@@ -1,0 +1,75 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ClinicFlow</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ClinicFlow.styles.css" asp-append-version="true" />
+</head>
+<body class="bg-light">
+    <div class="d-flex min-vh-100">
+        <aside class="bg-white border-end p-3 d-flex flex-column"
+               style="width: 260px; min-width: 260px;">
+            <a class="text-decoration-none fw-bold fs-3 text-dark" asp-page="/Index">
+                Clinic<span class="text-success">Flow</span>
+            </a>
+
+            @{
+                var currentPage = ViewContext.RouteData.Values["page"]?.ToString()
+                    ?? string.Empty;
+            }
+
+            <nav class="nav nav-pills flex-column gap-2 mt-4">
+                <a class="nav-link @(currentPage == "/Index" ? "active" : "text-dark")"
+                   asp-page="/Index">
+                    Overview
+                </a>
+                <a class="nav-link @(currentPage.StartsWith("/Invoices") ? "active" : "text-dark")"
+                   asp-page="/Invoices/Index">
+                    Invoices
+                </a>
+                <a class="nav-link @(currentPage.StartsWith("/Services") ? "active" : "text-dark")"
+                   asp-page="/Services/Index">
+                    Services
+                </a>
+                <a class="nav-link @(currentPage == "/Privacy" ? "active" : "text-dark")"
+                   asp-page="/Privacy">
+                    Privacy
+                </a>
+            </nav>
+
+            <div class="mt-auto pt-4 small text-secondary">
+                Demo workspace<br />
+                Fictional data only
+            </div>
+        </aside>
+
+        <div class="flex-grow-1 d-flex flex-column">
+            <header class="bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center">
+                <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+                <span class="badge bg-light text-secondary border">Staff workspace</span>
+            </header>
+
+            <main role="main" class="container-fluid p-4 flex-grow-1">
+                @RenderBody()
+            </main>
+
+            <footer class="bg-white border-top text-secondary px-4 py-3">
+                <div class="container-fluid">
+                    &copy; 2026 - ClinicFlow -
+                    <a asp-page="/Privacy">Privacy</a>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

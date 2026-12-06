@@ -1,0 +1,69 @@
+@page
+@model ClinicFlow.Pages.Invoices.IndexModel
+
+@{
+    ViewData["Title"] = "Invoices";
+}
+
+<h1>Invoices</h1>
+<p>Fictional clinic invoices and balances.</p>
+
+<p>
+    <a asp-page="./Create" class="btn btn-primary">Create invoice</a>
+</p>
+
+@if (Model.Invoices.Count == 0)
+{
+    <div class="alert alert-info">
+        No invoices yet. Create one to get started.
+    </div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Invoice</th>
+                <th>Client reference</th>
+                <th>Issued</th>
+                <th>Total</th>
+                <th>Paid</th>
+                <th>Balance</th>
+                <th>Status</th>
+		<th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var invoice in Model.Invoices)
+            {
+                <tr>
+                    <td>@invoice.InvoiceNumber</td>
+                    <td>@invoice.ClientReference</td>
+                    <td>@invoice.IssuedOn.ToString("yyyy-MM-dd")</td>
+                    <td>@invoice.TotalAmount.ToString("C")</td>
+                    <td>@invoice.AmountPaid.ToString("C")</td>
+                    <td>@invoice.BalanceDue.ToString("C")</td>
+                    <td>
+                        @if (invoice.BalanceDue <= 0)
+                        {
+                            <span>Paid</span>
+                        }
+                        else if (invoice.AmountPaid > 0)
+                        {
+                            <span>Partially paid</span>
+                        }
+                        else
+                        {
+                            <span>Outstanding</span>
+                        }
+                    </td>
+		    <td>
+          		<a asp-page="./Details" asp-route-id="@invoice.Id" class="btn btn-sm btn-outline-primary">
+        		   View
+    			</a>
+		    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

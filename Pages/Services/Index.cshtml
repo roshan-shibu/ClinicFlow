@@ -1,0 +1,47 @@
+@page
+@model ClinicFlow.Pages.Services.IndexModel
+
+@{
+    ViewData["Title"] = "Service catalog";
+}
+
+<div class="container">
+    <h1>Service catalog</h1>
+    <p class="lead">Fictional uninsured services offered by the clinic.</p>
+    <p>
+    	<a asp-page="./Create" class="btn btn-primary">Add service</a>
+    </p>
+
+    @if (Model.ServiceCatalogItems.Count == 0)
+    {
+        <p class="alert alert-info">
+            No service catalog items yet. We’ll add a way for staff to create them next.
+        </p>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th scope="col">Code</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Description</th>
+                    <th scope="col">Price (USD)</th>
+                    <th scope="col">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.ServiceCatalogItems)
+                {
+                    <tr>
+                        <td>@item.Code</td>
+                        <td>@item.Name</td>
+                        <td>@item.Description</td>
+                        <td>@item.UnitPrice.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("en-US"))</td>
+                        <td>@(item.IsActive ? "Active" : "Inactive")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
