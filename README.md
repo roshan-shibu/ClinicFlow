@@ -69,6 +69,15 @@ The HTTP development profile runs at <http://localhost:5033>. On first developme
 
 **Demo sign-in:** `staff@clinicflow.example` with the password you set above.
 
+To run the published package locally, publish it and launch the included Windows helper:
+
+```powershell
+dotnet publish ClinicFlow.csproj --configuration Release --output .\publish
+.\run-local.cmd
+```
+
+The helper starts the package at <http://localhost:5055> using the Development environment and the local SQL Server connection string.
+
 ## Try the EMR import
 
 1. Sign in and open **EMR imports**.
