@@ -1,0 +1,26 @@
+name: ClinicFlow build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore packages
+        run: dotnet restore ClinicFlow.csproj
+
+      - name: Build Release
+        run: dotnet build ClinicFlow.csproj --no-restore --configuration Release
