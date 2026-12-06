@@ -5,6 +5,10 @@
     var usd = System.Globalization.CultureInfo.GetCultureInfo("en-US");
 }
 
+@if (Model.Receipt is not null)
+{
+    <p class="alert alert-success">@Model.Receipt <a asp-page="/Invoices/Index">View invoices</a></p>
+}
 <form method="post" enctype="multipart/form-data" class="card card-body mb-4">
     <label asp-for="Upload" class="form-label">Fictional encounter CSV (up to 64 KiB)</label>
     <input asp-for="Upload" type="file" accept=".csv" required class="form-control" />
@@ -35,4 +39,8 @@
             <tfoot><tr><th colspan="6">Preview total (USD)</th><td>@Model.Rows.Sum(r => r.Amount).ToString("C", usd)</td></tr></tfoot>
         </table>
     </div>
+    <form method="post" asp-page-handler="Confirm">
+        <input type="hidden" name="previewId" value="@Model.PreviewId" />
+        <button class="btn btn-primary" type="submit">Confirm import</button>
+    </form>
 }

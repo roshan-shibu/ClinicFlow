@@ -19,6 +19,7 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AuthorizeFolder("/Imports", staffPolicy);
 });
 builder.Services.AddOpenApi();
+builder.Services.AddMemoryCache();
 
 builder.Services.AddDbContext<ClinicFlowDbContext>(options =>
     options.UseSqlServer(
