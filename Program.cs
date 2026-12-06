@@ -16,6 +16,7 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AuthorizePage("/Index", staffPolicy);
     options.Conventions.AuthorizeFolder("/Invoices", staffPolicy);
     options.Conventions.AuthorizeFolder("/Services", staffPolicy);
+    options.Conventions.AuthorizeFolder("/Imports", staffPolicy);
 });
 builder.Services.AddOpenApi();
 

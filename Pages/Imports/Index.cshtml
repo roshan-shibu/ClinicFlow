@@ -1,0 +1,38 @@
+@page
+@model ClinicFlow.Pages.Imports.IndexModel
+@{
+    ViewData["Title"] = "EMR imports";
+    var usd = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+}
+
+<form method="post" enctype="multipart/form-data" class="card card-body mb-4">
+    <label asp-for="Upload" class="form-label">Fictional encounter CSV (up to 64 KiB)</label>
+    <input asp-for="Upload" type="file" accept=".csv" required class="form-control" />
+    <span asp-validation-for="Upload" class="text-danger"></span>
+    <button class="btn btn-primary align-self-start mt-3" type="submit">Preview import</button>
+</form>
+
+@if (Model.Rows.Count > 0)
+{
+    <h2 class="h5">Encounter preview</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Encounter</th><th>Client</th><th>Date</th><th>Service</th><th>Quantity</th><th>Unit price</th><th>Amount</th></tr></thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <td>@row.Encounter.EncounterReference</td>
+                        <td>@row.Encounter.ClientReference</td>
+                        <td>@row.Encounter.ServiceDate.ToString("yyyy-MM-dd")</td>
+                        <td>@row.Encounter.ServiceCode — @row.Service</td>
+                        <td>@row.Encounter.Quantity</td>
+                        <td>@row.UnitPrice.ToString("C", usd)</td>
+                        <td>@row.Amount.ToString("C", usd)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot><tr><th colspan="6">Preview total (USD)</th><td>@Model.Rows.Sum(r => r.Amount).ToString("C", usd)</td></tr></tfoot>
+        </table>
+    </div>
+}

@@ -35,6 +35,8 @@
                    asp-page="/Services/Index">
                     Services
                 </a>
+                <a class="nav-link @(currentPage.StartsWith("/Imports/") ? "active" : "text-dark")"
+                   asp-page="/Imports/Index">EMR imports</a>
                 <a class="nav-link @(currentPage == "/Privacy" ? "active" : "text-dark")"
                    asp-page="/Privacy">
                     Privacy
