@@ -20,7 +20,7 @@ else
                 {
                     <tr>
                         <td>@batch.ImportedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss")</td>
-                        <td>@batch.Id</td>
+                        <td><a asp-page="./Batch" asp-route-id="@batch.Id">@batch.Id</a></td>
                         <td>@batch.Staff</td>
                         <td>@batch.InvoiceCount</td>
                     </tr>

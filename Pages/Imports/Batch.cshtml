@@ -1,0 +1,23 @@
+@page "{id:guid}"
+@model ClinicFlow.Pages.Imports.BatchModel
+@{
+    ViewData["Title"] = "Import batch";
+}
+
+<p><a asp-page="./History">Back to import history</a></p>
+<div class="table-responsive">
+    <table class="table align-middle">
+        <caption class="caption-top">Encounters in batch @Model.BatchId</caption>
+        <thead><tr><th>Encounter</th><th>Client reference</th><th>Invoice</th></tr></thead>
+        <tbody>
+            @foreach (var entry in Model.Entries)
+            {
+                <tr>
+                    <td>@entry.Encounter</td>
+                    <td>@entry.Client</td>
+                    <td><a asp-page="/Invoices/Details" asp-route-id="@entry.InvoiceId">@entry.InvoiceNumber</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
