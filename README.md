@@ -16,6 +16,19 @@ ClinicFlow is a fictional clinic billing workflow built with ASP.NET Core Razor 
 - Service catalog endpoints at `/api/services` and `/api/services/{code}`.
 - Development OpenAPI document at `/openapi/v1.json`.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Staff["Clinic staff"] --> Web["ASP.NET Core Razor Pages and Identity"]
+    Csv["Fictional EMR CSV"] --> Web
+    Web --> Api["Service API and Development OpenAPI"]
+    Web --> Ef["Entity Framework Core"]
+    Ef --> Sql["SQL Server"]
+```
+
+The GitHub Actions [build workflow](https://github.com/roshan-shibu/ClinicFlow/actions/workflows/build.yml) restores and compiles the project for pushes and pull requests.
+
 ## Requirements
 
 - .NET 10 SDK.
