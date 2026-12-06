@@ -16,11 +16,6 @@ public class CreateModel : PageModel
     [BindProperty]
     [Required]
     [StringLength(32)]
-    public string InvoiceNumber { get; set; } = string.Empty;
-
-    [BindProperty]
-    [Required]
-    [StringLength(32)]
     public string ClientReference { get; set; } = string.Empty;
 
     [BindProperty]
@@ -49,16 +44,7 @@ public class CreateModel : PageModel
     {
         await LoadActiveServicesAsync();
 
-        InvoiceNumber = InvoiceNumber.Trim().ToUpperInvariant();
         ClientReference = ClientReference.Trim();
-
-        if (await _dbContext.Invoices.AnyAsync(
-                invoice => invoice.InvoiceNumber == InvoiceNumber))
-        {
-            ModelState.AddModelError(
-                nameof(InvoiceNumber),
-                "That invoice number is already in use.");
-        }
 
         var service = await _dbContext.ServiceCatalogItems
             .SingleOrDefaultAsync(item =>
@@ -78,7 +64,8 @@ public class CreateModel : PageModel
 
         var invoice = new Invoice
         {
-            InvoiceNumber = InvoiceNumber,
+            // Assign a temporary unique value until the database generates the invoice ID.
+            InvoiceNumber = Guid.NewGuid().ToString("N"),
             ClientReference = ClientReference,
             IssuedOn = IssuedOn,
             Lines =
@@ -94,8 +81,12 @@ public class CreateModel : PageModel
             }
         };
 
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync();
         _dbContext.Invoices.Add(invoice);
         await _dbContext.SaveChangesAsync();
+        invoice.InvoiceNumber = $"INV-{invoice.IssuedOn:yyyyMMdd}-{invoice.Id:D6}";
+        await _dbContext.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         return RedirectToPage("./Index");
     }
