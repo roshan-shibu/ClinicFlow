@@ -12,7 +12,10 @@ using Microsoft.EntityFrameworkCore;
 namespace ClinicFlow.Pages.Imports;
 
 [RequestSizeLimit(128 * 1024)]
-public class IndexModel(ClinicFlowDbContext db, IMemoryCache cache) : PageModel
+public class IndexModel(
+    ClinicFlowDbContext db,
+    IMemoryCache cache,
+    ILogger<IndexModel> logger) : PageModel
 {
     [BindProperty]
     public IFormFile? Upload { get; set; }
@@ -97,6 +100,7 @@ public class IndexModel(ClinicFlowDbContext db, IMemoryCache cache) : PageModel
             .Select(e => e.EncounterReference).FirstOrDefaultAsync(cancellationToken);
         if (duplicate is not null)
         {
+            logger.LogWarning("Rejected an EMR import because an encounter was already imported.");
             ModelState.AddModelError(nameof(Upload), $"Encounter {duplicate} was already imported. No invoices were created.");
             return Page();
         }
@@ -150,12 +154,14 @@ public class IndexModel(ClinicFlowDbContext db, IMemoryCache cache) : PageModel
         }
         catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 or 1205 })
         {
+            logger.LogWarning(ex, "EMR import batch {BatchId} conflicted with another database update.", batch);
             Rows.Clear();
             ModelState.AddModelError(nameof(Upload), "The import conflicted with another update. No invoices from this attempt were saved. Preview the file again.");
             return Page();
         }
 
         cache.Remove(CacheKey(previewId));
+        logger.LogInformation("Confirmed EMR import batch {BatchId} with {InvoiceCount} invoices.", batch, Rows.Count);
         Receipt = $"Created {Rows.Count} invoices. Batch {batch}.";
         return RedirectToPage();
     }
